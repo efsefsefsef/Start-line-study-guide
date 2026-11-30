@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start Line – study planner</title>
+<style>
+:root{--bg:#000;--surf:#0b0b0b;--ink:#f2f2f2;--mute:#9b9b9b;--line:#2b2b2b;--pri:#b79af0;--onpri:#12091f;--gold:#f0b73a;--red:#ff8a80;--grn:#6fcf97;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font:700 1.7rem/1.2 Georgia,"Times New Roman",serif;margin:8px 0 2px}
+h2{font:700 1.1rem Georgia,serif;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:800px){.grid{grid-template-columns:1.25fr 1fr}}
+section{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.rec{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.rec:first-of-type{border-top:0}
+.bar{width:5px;border-radius:3px;flex:none;background:var(--line)}
+.now .bar{background:var(--red)}.soon .bar{background:var(--gold)}.later .bar{background:var(--grn)}
+.rec b{display:block}.rec small,.meta{color:var(--mute);font-size:.86rem}
+.tag{font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;color:var(--mute)}
+.tag.hi{color:var(--red);border-color:var(--red);font-weight:600}
+.warn{background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px solid var(--gold);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:.92rem}
+label{display:block;font-size:.85rem;color:var(--mute);margin:8px 0 2px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:9px 14px}
+button.p{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+button.s{padding:4px 9px;font-size:.85rem}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.timer{font:700 2.4rem Georgia,serif;text-align:center;margin:6px 0;font-variant-numeric:tabular-nums}
+.task{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.task.done b{text-decoration:line-through;color:var(--mute)}
+.acts{display:flex;gap:6px;flex:none}
+.bars div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.88rem}
+.bars i{display:block;height:10px;background:var(--pri);border-radius:5px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tabs{display:flex;gap:6px;margin:0 0 14px}
+.tab{flex:1;font-weight:600;padding:10px}
+.tab[aria-selected=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+[hidden]{display:none!important}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead h2{margin:0;flex:1;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:.75rem;color:var(--mute);padding:2px 0}
+.day{min-height:78px;padding:4px;text-align:left;display:block;overflow:hidden;background:var(--surf);border-radius:8px}
+.day.oth{opacity:.4}
+.day.today .dn{background:var(--pri);color:var(--onpri);border-radius:99px;padding:0 6px}
+.day.sel{outline:2px solid var(--pri);outline-offset:-2px}
+.dn{font-size:.8rem;font-weight:600}
+.chip{display:block;font-size:.68rem;line-height:1.3;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.due{background:color-mix(in srgb,var(--pri) 30%,transparent)}
+.chip.hi{background:color-mix(in srgb,var(--red) 32%,transparent)}
+.chip.st{background:color-mix(in srgb,var(--grn) 28%,transparent)}
+.chip.done{opacity:.5;text-decoration:line-through}
+.more{font-size:.68rem;color:var(--mute)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+@media(max-width:520px){.day{min-height:58px;padding:3px}.chip{height:6px;width:6px;font-size:0;padding:0;border-radius:99px;display:inline-block;margin:2px 1px 0}}
+details{margin-top:10px}summary{cursor:pointer;color:var(--pri);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>Start Line</h1><p class="sub">Tells you when to start each assignment so deadlines don’t stack up.</p></div></div>
+<div class="tabs" role="tablist"><button class="tab" id="tp" role="tab" aria-selected="true">Planner</button><button class="tab" id="tc" role="tab" aria-selected="false">Calendar</button></div>
+<div id="vp">
+<div class="grid">
+<div>
+<section aria-live="polite"><h2>What to start next</h2><div id="warn"></div><div id="plan"></div></section>
+<section style="margin-top:14px"><h2>All tasks</h2><div id="tasks"></div></section>
+</div>
+<div>
+<section><h2>Study timer</h2>
+<select id="tsel" aria-label="Task to study"></select>
+<div class="timer" id="clock">00:00</div>
+<div class="row"><button class="p" id="go">Start session</button><button id="stop">Stop and log</button></div>
+<div class="bars" id="stats" style="margin-top:12px"></div></section>
+<section style="margin-top:14px"><h2>Add a task</h2>
+<form id="f" onsubmit="return false">
+<label for="ti">Title</label><input id="ti" required placeholder="Homework 5">
+<div class="row"><div><label for="co">Class</label><input id="co" placeholder="ELEG 1101"></div><div><label for="du">Due date</label><input id="du" type="date" required></div></div>
+<div class="row"><div><label for="es">Hours needed</label><input id="es" type="number" min="0.25" step="0.25" value="2"></div><div><label for="di">Difficulty</label><select id="di"><option value="1">1 – easy</option><option value="2">2</option><option value="3" selected>3 – medium</option><option value="4">4</option><option value="5">5 – hard</option></select></div></div>
+<label for="wt">% of final grade (optional)</label><input id="wt" type="number" min="0" max="100" step="1" placeholder="e.g. 20">
+<p style="margin:12px 0 0"><button class="p" id="add">Add task</button></p></form>
+<details><summary>Import from a calendar</summary>
+<p class="meta">In Canvas, Blackboard or Google Calendar, export or download the .ics file, then pick it here. Pasting the text works too.</p>
+<input type="file" id="ics" accept=".ics,text/calendar" aria-label="Calendar file">
+<label for="icst">Or paste .ics text</label><textarea id="icst" rows="3"></textarea>
+<p><button id="imp">Import events</button> <span class="meta" id="impm"></span></p></details>
+<details><summary>Settings</summary><label for="cap">Hours you can study per day</label><input id="cap" type="number" min="0.5" max="14" step="0.5"></details>
+</section>
+</div></div>
+</div>
+<div id="vc" hidden>
+<section>
+<div class="calhead"><button class="s" id="cpv" aria-label="Previous month">&lsaquo; Prev</button><h2 id="cmon"></h2><button class="s" id="cnx" aria-label="Next month">Next &rsaquo;</button></div>
+<div class="cal" id="cal"></div>
+<p class="legend"><span><i style="background:color-mix(in srgb,var(--pri) 45%,transparent)"></i>Due</span><span><i style="background:color-mix(in srgb,var(--red) 50%,transparent)"></i>Due (20%+ of grade)</span><span><i style="background:color-mix(in srgb,var(--grn) 45%,transparent)"></i>Start by</span></p>
+<p style="margin:10px 0 0"><button class="s" id="ctd">Today</button></p>
+</section>
+<section style="margin-top:14px" id="cd"></section>
+</div>
+</main>
+<script>
+const KEY='startline.v1';
+let S={tasks:[],sessions:[],cap:3,t0:null,tid:null};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayDiff=(a,b)=>Math.round((a-b)/864e5);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const logged=id=>S.sessions.filter(s=>s.id===id).reduce((a,s)=>a+s.min,0)/60;
+
+function lateFactor(){
+  const t=today();let n=0,late=0;
+  S.tasks.forEach(k=>{
+    if(k.done){n++;if(k.doneAt&&k.doneAt>k.due)late++}
+    else if(parse(k.due)<t){n++;late++}
+  });
+  return n?1+0.5*late/n:1;
+}
+function plan(){
+  const t=today(),lf=lateFactor(),used={},out=[];
+  const open=S.tasks.filter(k=>!k.done).map(k=>{
+    const eff=k.est*(0.6+0.2*k.diff)*lf*(1+Math.min(100,k.w||0)/200);
+    return Object.assign({},k,{rem:Math.max(0,eff-logged(k.id)),eff});
+  }).sort((a,b)=>b.due.localeCompare(a.due));
+  open.forEach(k=>{
+    let d=parse(k.due);if((k.w||0)>=20)d=addDays(d,-1);if(d<t)d=new Date(t);
+    let rem=k.rem,first=null;
+    while(rem>0.01&&d>=t){
+      const key=ymd(d),left=S.cap-(used[key]||0);
+      if(left>0){const take=Math.min(rem,left);used[key]=(used[key]||0)+take;rem-=take;first=new Date(d)}
+      d=addDays(d,-1);
+    }
+    const due=parse(k.due),late=due<t;
+    const start=first||due;
+    const gap=dayDiff(start,t);
+    out.push(Object.assign(k,{start,gap,over:rem>0.01,late,spill:rem}));
+  });
+  out.sort((a,b)=>a.start-b.start||(b.w||0)-(a.w||0)||a.due.localeCompare(b.due));
+  let heavy=0;for(let i=0;i<7;i++)if((used[ymd(addDays(t,i))]||0)>=S.cap-0.01)heavy++;
+  return{out,heavy,lf};
+}
+function render(){
+  const{out,heavy,lf}=plan();
+  let w='';
+  if(heavy>=3)w+=`<div class="warn">${heavy} of the next 7 days are fully booked. Start the top items today to avoid a pile-up.</div>`;
+  if(lf>1.05)w+=`<div class="warn">Late work in your history adds ${Math.round((lf-1)*100)}% padding to every estimate.</div>`;
+  $('warn').innerHTML=w;
+  $('plan').innerHTML=out.length?out.slice(0,8).map(k=>{
+    const cls=k.late||k.gap<=0?'now':k.gap<=2?'soon':'later';
+    const when=k.late?'Overdue. Start now.':k.gap<=0?'Start today.':k.gap===1?'Start tomorrow.':'Start by '+fmt(k.start)+'.';
+    const extra=k.over&&!k.late?' Not enough days left at your daily limit.':'';
+    return `<div class="rec ${cls}"><span class="bar"></span><div><b>${esc(k.title)}<span class="tag">${esc(k.course||'No class')}</span>${k.w?`<span class="tag${k.w>=20?' hi':''}">${k.w}% of grade</span>`:''}</b><span>${when}${extra}</span><br><small>${k.rem.toFixed(1)}h of work left · difficulty ${k.diff} · due ${fmt(parse(k.due))}</small></div></div>`}).join('')
+    :'<p class="meta">Nothing due. Add a task or import a calendar to get a start-by plan.</p>';
+  $('tasks').innerHTML=S.tasks.length?[...S.tasks].sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due)).map(k=>`<div class="task ${k.done?'done':''}"><div><b>${esc(k.title)}</b><span class="meta">${esc(k.course||'')} · due ${fmt(parse(k.due))}${k.w?' · '+k.w+'% of grade':''} · ${logged(k.id).toFixed(1)}h logged${k.src==='cal'?' · from calendar':''}</span></div><div class="acts"><button class="s" data-a="done" data-i="${k.id}">${k.done?'Reopen':'Done'}</button><button class="s" data-a="wt" data-i="${k.id}">Weight</button><button class="s" data-a="del" data-i="${k.id}" aria-label="Delete ${esc(k.title)}">Delete</button></div></div>`).join(''):'<p class="meta">No tasks yet.</p>';
+  const opts=S.tasks.filter(k=>!k.done).map(k=>`<option value="${k.id}" ${k.id===S.tid?'selected':''}>${esc(k.title)}</option>`).join('');
+  if(!S.t0)$('tsel').innerHTML=opts||'<option value="">Add a task first</option>';
+  const wk=addDays(today(),-6).getTime(),by={};
+  S.sessions.filter(s=>s.at>=wk).forEach(s=>{const k=S.tasks.find(x=>x.id===s.id);const c=(k&&k.course)||'Other';by[c]=(by[c]||0)+s.min/60});
+  const mx=Math.max(1,...Object.values(by));
+  $('stats').innerHTML='<b style="font-size:.9rem">Last 7 days</b>'+(Object.keys(by).length?Object.entries(by).map(([c,h])=>`<div><span style="width:90px;flex:none;overflow:hidden;text-overflow:ellipsis">${esc(c)}</span><i style="width:${Math.max(4,h/mx*100)}px"></i>${h.toFixed(1)}h</div>`).join(''):'<p class="meta">No sessions yet.</p>');
+  $('cap').value=S.cap;
+  $('go').disabled=!!S.t0;
+  if(!$('vc').hidden)renderCal();
+}
+$('tasks').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=S.tasks.find(x=>x.id===b.dataset.i);if(!k)return;
+  if(b.dataset.a==='done'){k.done=!k.done;k.doneAt=k.done?ymd(new Date()):null}
+  else if(b.dataset.a==='wt'){const v=prompt('What percent of your final grade is this worth?',k.w||'');if(v===null)return;k.w=Math.min(100,Math.max(0,+v||0))}
+  else S.tasks=S.tasks.filter(x=>x!==k);
+  save();render();
+};
+$('add').onclick=()=>{
+  if(!$('ti').value.trim()||!$('du').value){$('f').reportValidity();return}
+  S.tasks.push({id:'t'+Date.now(),title:$('ti').value.trim(),course:$('co').value.trim(),due:$('du').value,est:+$('es').value||1,diff:+$('di').value,w:Math.min(100,Math.max(0,+$('wt').value||0)),done:false,src:'manual'});
+  $('ti').value='';$('wt').value='';save();render();
+};
+function unesc(s){return s.replace(/\\n/g,' ').replace(/\\([,;\\])/g,'$1').trim()}
+function importICS(txt){
+  const ev=txt.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1);
+  const floor=addDays(today(),-7);let n=0;
+  ev.forEach(b=>{
+    const g=k=>{const m=b.match(new RegExp('^'+k+'[^:\\n]*:(.*)$','m'));return m?m[1].trim():''};
+    const title=unesc(g('SUMMARY')),dt=g('DUE')||g('DTEND')||g('DTSTART'),uid=g('UID');
+    const m=dt.match(/^(\d{4})(\d{2})(\d{2})/);if(!title||!m)return;
+    const due=`${m[1]}-${m[2]}-${m[3]}`;if(parse(due)<floor)return;
+    const id=uid?'c'+uid:'c'+title+due;
+    if(S.tasks.some(x=>x.id===id||(x.title===title&&x.due===due)))return;
+    const cm=title.match(/\[(.+?)\]\s*$/);
+    S.tasks.push({id,title,course:cm?cm[1]:'',due,est:1.5,diff:3,done:false,src:'cal'});n++;
+  });
+  save();render();
+  $('impm').textContent=n?`Added ${n} task${n>1?'s':''}. Adjust hours and difficulty for better plans.`:'No new upcoming events found in that file.';
+}
+$('ics').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importICS)};
+$('imp').onclick=()=>{if($('icst').value.trim())importICS($('icst').value);else $('impm').textContent='Choose a file or paste text first.'};
+$('cap').onchange=()=>{S.cap=Math.min(14,Math.max(.5,+$('cap').value||3));save();render()};
+let iv=null;
+function tick(){const s=S.t0?Math.floor((Date.now()-S.t0)/1000):0;$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+$('go').onclick=()=>{if(!$('tsel').value)return;S.t0=Date.now();S.tid=$('tsel').value;save();render();iv=setInterval(tick,1000);tick()};
+$('stop').onclick=()=>{
+  if(!S.t0)return;const min=(Date.now()-S.t0)/60000;
+  if(min>=0.1)S.sessions.push({id:S.tid,min,at:Date.now()});
+  S.t0=null;clearInterval(iv);save();tick();render();
+};
+if(S.t0){iv=setInterval(tick,1000);tick();}
+let cm=new Date(today().getFullYear(),today().getMonth(),1),sel=ymd(today());
+function setView(v){
+  $('vp').hidden=v!=='plan';$('vc').hidden=v!=='cal';
+  $('tp').setAttribute('aria-selected',v==='plan');$('tc').setAttribute('aria-selected',v==='cal');
+  if(v==='cal')renderCal();
+}
+function renderCal(){
+  const{out}=plan(),due={},st={};
+  S.tasks.forEach(k=>{(due[k.due]=due[k.due]||[]).push(k)});
+  out.forEach(k=>{if(!k.late){const key=ymd(k.start);if(key!==k.due)(st[key]=st[key]||[]).push(k)}});
+  $('cmon').textContent=cm.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const t=ymd(today()),g0=addDays(cm,-cm.getDay());
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=addDays(g0,i),key=ymd(d);
+    const chips=[...(due[key]||[]).map(k=>({c:'due'+(k.done?' done':k.w>=20?' hi':''),t:k.title})),...(st[key]||[]).map(k=>({c:'st',t:'Start: '+k.title}))];
+    h+=`<button class="day${d.getMonth()!==cm.getMonth()?' oth':''}${key===t?' today':''}${key===sel?' sel':''}" data-d="${key}" aria-label="${fmt(d)}, ${chips.length} item${chips.length===1?'':'s'}"><span class="dn">${d.getDate()}</span>${chips.slice(0,3).map(x=>`<span class="chip ${x.c}">${esc(x.t)}</span>`).join('')}${chips.length>3?`<span class="more">+${chips.length-3} more</span>`:''}</button>`;
+  }
+  $('cal').innerHTML=h;
+  const dl=due[sel]||[],sl=st[sel]||[];
+  const row=(k,btn)=>`<div class="task ${k.done?'done':''}"><div><b>${esc(k.title)}</b><span class="meta">${esc(k.course||'No class')}${k.w?' · '+k.w+'% of grade':''} · ${k.est}h est · difficulty ${k.diff}</span></div>${btn?`<div class="acts"><button class="s" data-a="done" data-i="${k.id}">${k.done?'Reopen':'Done'}</button></div>`:''}</div>`;
+  $('cd').innerHTML=`<h2>${fmt(parse(sel))}</h2>`
+    +(dl.length?'<p class="meta" style="margin:0">Due this day</p>'+dl.map(k=>row(k,true)).join(''):'')
+    +(sl.length?'<p class="meta" style="margin:8px 0 0">Start working on</p>'+sl.map(k=>row(k,false)).join(''):'')
+    +(!dl.length&&!sl.length?'<p class="meta">Nothing scheduled.</p>':'')
+    +'<p style="margin:12px 0 0"><button class="p" id="cadd">Add a task due this day</button></p>';
+}
+$('tp').onclick=()=>setView('plan');$('tc').onclick=()=>setView('cal');
+$('cpv').onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);renderCal()};
+$('cnx').onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);renderCal()};
+$('ctd').onclick=()=>{cm=new Date(today().getFullYear(),today().getMonth(),1);sel=ymd(today());renderCal()};
+$('cal').onclick=e=>{const b=e.target.closest('.day');if(!b)return;sel=b.dataset.d;const d=parse(sel);if(d.getMonth()!==cm.getMonth())cm=new Date(d.getFullYear(),d.getMonth(),1);renderCal()};
+$('cd').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='cadd'){$('du').value=sel;setView('plan');$('ti').focus();return}
+  const k=S.tasks.find(x=>x.id===b.dataset.i);if(!k)return;
+  k.done=!k.done;k.doneAt=k.done?ymd(new Date()):null;save();render();
+};
+
+render();
+</script>
+</body>
+</html>
